@@ -1,0 +1,10 @@
+# UDP on the SSH port
+
+resource "aws_security_group" "web" {
+  ingress {
+    from_port = 22
+    to_port   = 22
+    protocol  = "udp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}

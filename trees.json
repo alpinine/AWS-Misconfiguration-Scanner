@@ -1,0 +1,487 @@
+{
+    "ssh-source-access": {
+      "schema_version": "prototype-1",
+      "id": "ssh_source_access",
+      "input": "normalized_security_group_permission",
+      "scope": "current_permission",
+      "policy": {
+        "port": 22,
+        "transport": "tcp",
+        "broad_percent": 50
+      },
+      "entry": "direction",
+      "nodes": {
+        "direction": {
+          "evaluate": "is_ingress",
+          "branches": {
+            "true": "protocol",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "protocol": {
+          "evaluate": "includes_transport",
+          "branches": {
+            "true": "port",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "port": {
+          "evaluate": "includes_port",
+          "branches": {
+            "true": "pending",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "pending": {
+          "actions": [
+            {
+              "create": {
+                "id": "ssh_source_pending",
+                "classification": "possible_concern",
+                "provisional": true
+              }
+            }
+          ],
+          "next": "sources"
+        },
+        "sources": {
+          "evaluate": "classify_sources",
+          "branches": {
+            "unrestricted": "unrestricted",
+            "broad": "broad",
+            "restricted": "restricted",
+            "unknown": "restricted"
+          }
+        },
+        "unrestricted": {
+          "actions": [
+            {
+              "replace": {
+                "target": "ssh_source_pending",
+                "with": {
+                  "id": "ssh_unrestricted",
+                  "classification": "concern",
+                  "reason": "UNRESTRICTED_SSH"
+                }
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "broad": {
+          "actions": [
+            {
+              "replace": {
+                "target": "ssh_source_pending",
+                "with": {
+                  "id": "ssh_broad",
+                  "classification": "possible_concern",
+                  "reason": "BROAD_SSH_SOURCE"
+                }
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "restricted": {
+          "actions": [
+            {
+              "clear": {
+                "target": "ssh_source_pending"
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "end": {
+          "terminal": true
+        }
+      }
+    },
+    "rdp-tcp-access": {
+      "schema_version": "prototype-1",
+      "id": "rdp_tcp_source_access",
+      "input": "normalized_security_group_permission",
+      "scope": "current_permission",
+      "policy": {
+        "port": 3389,
+        "transport": "tcp",
+        "broad_percent": 50
+      },
+      "entry": "direction",
+      "nodes": {
+        "direction": {
+          "evaluate": "is_ingress",
+          "branches": {
+            "true": "protocol",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "protocol": {
+          "evaluate": "includes_transport",
+          "branches": {
+            "true": "port",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "port": {
+          "evaluate": "includes_port",
+          "branches": {
+            "true": "pending",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "pending": {
+          "actions": [
+            {
+              "create": {
+                "id": "rdp_tcp_source_pending",
+                "classification": "possible_concern",
+                "provisional": true
+              }
+            }
+          ],
+          "next": "sources"
+        },
+        "sources": {
+          "evaluate": "classify_sources",
+          "branches": {
+            "unrestricted": "unrestricted",
+            "broad": "broad",
+            "restricted": "restricted",
+            "unknown": "restricted"
+          }
+        },
+        "unrestricted": {
+          "actions": [
+            {
+              "replace": {
+                "target": "rdp_tcp_source_pending",
+                "with": {
+                  "id": "rdp_tcp_unrestricted",
+                  "classification": "concern",
+                  "reason": "UNRESTRICTED_RDP_TCP"
+                }
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "broad": {
+          "actions": [
+            {
+              "replace": {
+                "target": "rdp_tcp_source_pending",
+                "with": {
+                  "id": "rdp_tcp_broad",
+                  "classification": "possible_concern",
+                  "reason": "BROAD_RDP_TCP_SOURCE"
+                }
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "restricted": {
+          "actions": [
+            {
+              "clear": {
+                "target": "rdp_tcp_source_pending"
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "end": {
+          "terminal": true
+        }
+      }
+    },
+    "rdp-udp-access": {
+      "schema_version": "prototype-1",
+      "id": "rdp_udp_source_access",
+      "input": "normalized_security_group_permission",
+      "scope": "current_permission",
+      "policy": {
+        "port": 3389,
+        "transport": "udp",
+        "broad_percent": 50
+      },
+      "entry": "direction",
+      "nodes": {
+        "direction": {
+          "evaluate": "is_ingress",
+          "branches": {
+            "true": "protocol",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "protocol": {
+          "evaluate": "includes_transport",
+          "branches": {
+            "true": "port",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "port": {
+          "evaluate": "includes_port",
+          "branches": {
+            "true": "pending",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "pending": {
+          "actions": [
+            {
+              "create": {
+                "id": "rdp_udp_source_pending",
+                "classification": "possible_concern",
+                "provisional": true
+              }
+            }
+          ],
+          "next": "sources"
+        },
+        "sources": {
+          "evaluate": "classify_sources",
+          "branches": {
+            "unrestricted": "unrestricted",
+            "broad": "broad",
+            "restricted": "restricted",
+            "unknown": "restricted"
+          }
+        },
+        "unrestricted": {
+          "actions": [
+            {
+              "replace": {
+                "target": "rdp_udp_source_pending",
+                "with": {
+                  "id": "rdp_udp_unrestricted",
+                  "classification": "concern",
+                  "reason": "UNRESTRICTED_RDP_UDP"
+                }
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "broad": {
+          "actions": [
+            {
+              "replace": {
+                "target": "rdp_udp_source_pending",
+                "with": {
+                  "id": "rdp_udp_broad",
+                  "classification": "possible_concern",
+                  "reason": "BROAD_RDP_UDP_SOURCE"
+                }
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "restricted": {
+          "actions": [
+            {
+              "clear": {
+                "target": "rdp_udp_source_pending"
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "end": {
+          "terminal": true
+        }
+      }
+    },
+    "rds-public-access": {
+      "schema_version": "prototype-1",
+      "id": "rds_public_access",
+      "input": "rds_instance",
+      "scope": "current_permission",
+      "policy": {},
+      "entry": "check",
+      "nodes": {
+        "check": {
+          "evaluate": "public_rds",
+          "branches": {
+            "true": "true",
+            "false": "end",
+            "unknown": "end"
+          }
+        },
+        "end": {
+          "terminal": true
+        },
+        "true": {
+          "actions": [
+            {
+              "create": {
+                "id": "public_rds",
+                "classification": "concern",
+                "reason": "PUBLIC_RDS"
+              }
+            }
+          ],
+          "next": "end"
+        }
+      }
+    },
+    "iam-wildcard-allow": {
+      "schema_version": "prototype-1",
+      "id": "iam_wildcard_allow",
+      "input": "iam_statement",
+      "scope": "current_permission",
+      "policy": {},
+      "entry": "check",
+      "nodes": {
+        "check": {
+          "evaluate": "broad_iam",
+          "branches": {
+            "broad": "broad",
+            "conditional": "conditional",
+            "clean": "end",
+            "unknown": "end"
+          }
+        },
+        "end": {
+          "terminal": true
+        },
+        "broad": {
+          "actions": [
+            {
+              "create": {
+                "id": "broad_iam_allow",
+                "classification": "concern",
+                "reason": "BROAD_IAM_ALLOW"
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "conditional": {
+          "actions": [
+            {
+              "create": {
+                "id": "conditional_broad_iam_allow",
+                "classification": "possible_concern",
+                "reason": "CONDITIONAL_BROAD_IAM_ALLOW"
+              }
+            }
+          ],
+          "next": "end"
+        }
+      }
+    },
+    "rdp-tcp-aggregation": {
+      "schema_version": "prototype-1",
+      "id": "rdp_tcp_source_aggregation",
+      "input": "normalized_security_group_permission",
+      "scope": "current_permission",
+      "entry": "sources",
+      "nodes": {
+        "sources": {
+          "evaluate": "classify_sources",
+          "branches": {
+            "unrestricted": "flag",
+            "broad": "end",
+            "restricted": "end",
+            "unknown": "end"
+          }
+        },
+        "flag": {
+          "actions": [
+            {
+              "create": {
+                "id": "rdp_tcp_aggregate_unrestricted",
+                "classification": "concern",
+                "reason": "AGGREGATE_UNRESTRICTED_RDP_TCP"
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "end": {
+          "terminal": true
+        }
+      }
+    },
+    "rdp-udp-aggregation": {
+      "schema_version": "prototype-1",
+      "id": "rdp_udp_source_aggregation",
+      "input": "normalized_security_group_permission",
+      "scope": "current_permission",
+      "entry": "sources",
+      "nodes": {
+        "sources": {
+          "evaluate": "classify_sources",
+          "branches": {
+            "unrestricted": "flag",
+            "broad": "end",
+            "restricted": "end",
+            "unknown": "end"
+          }
+        },
+        "flag": {
+          "actions": [
+            {
+              "create": {
+                "id": "rdp_udp_aggregate_unrestricted",
+                "classification": "concern",
+                "reason": "AGGREGATE_UNRESTRICTED_RDP_UDP"
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "end": {
+          "terminal": true
+        }
+      }
+    },
+    "ssh-source-aggregation": {
+      "schema_version": "prototype-1",
+      "id": "ssh_source_aggregation",
+      "input": "normalized_security_group_permission",
+      "scope": "current_permission",
+      "entry": "sources",
+      "nodes": {
+        "sources": {
+          "evaluate": "classify_sources",
+          "branches": {
+            "unrestricted": "flag",
+            "broad": "end",
+            "restricted": "end",
+            "unknown": "end"
+          }
+        },
+        "flag": {
+          "actions": [
+            {
+              "create": {
+                "id": "ssh_aggregate_unrestricted",
+                "classification": "concern",
+                "reason": "AGGREGATE_UNRESTRICTED_SSH"
+              }
+            }
+          ],
+          "next": "end"
+        },
+        "end": {
+          "terminal": true
+        }
+      }
+    }
+  }
+  
